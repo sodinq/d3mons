@@ -21,6 +21,7 @@ import { cluster, hierarchy, pack, partition, stratify, tree, treemap, treemapRe
 import { randomBates, randomExponential, randomInt, randomLcg, randomNormal, randomUniform } from "d3-random";
 import { quadtree } from "d3-quadtree";
 import { chord } from "d3-chord";
+import sankeyPkg from "d3-sankey";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
 import {
   area,
@@ -471,3 +472,34 @@ for (const pad of [0, 0.07]) {
   }
 }
 write("chord/src/jvmTest/resources/parity/chord.tsv", "kind, pad, ..., expected", chordRows);
+// --------------------------------------------------------------- sankey
+
+const sankeyRows = [];
+const sankeyNodes = ["A", "B", "C", "D", "E"].map((name) => ({ name }));
+const sankeyLinks = [
+  { source: 0, target: 1, value: 10 },
+  { source: 0, target: 2, value: 5 },
+  { source: 1, target: 3, value: 8 },
+  { source: 1, target: 4, value: 2 },
+  { source: 2, target: 3, value: 1 },
+  { source: 2, target: 4, value: 4 },
+];
+const sankeyGraph = sankeyPkg
+  .sankey()
+  .nodeWidth(20)
+  .nodePadding(12)
+  .iterations(6)
+  .size([400, 300])({ nodes: sankeyNodes, links: sankeyLinks });
+
+sankeyGraph.nodes.forEach((node, index) => {
+  sankeyRows.push([
+    "node",
+    String(index),
+    `${node.x0},${node.y0},${node.x1},${node.y1},${node.value}`,
+  ].join("\t"));
+});
+sankeyGraph.links.forEach((link, index) => {
+  sankeyRows.push(["link", String(index), `${link.y0},${link.y1},${link.width}`].join("\t"));
+});
+
+write("sankey/src/jvmTest/resources/parity/sankey.tsv", "kind, index, expected", sankeyRows);

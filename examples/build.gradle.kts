@@ -31,6 +31,7 @@ val skikoRuntime =
 dependencies {
     implementation(project(":shape"))
     implementation(project(":chord"))
+    implementation(project(":sankey"))
     implementation(project(":axis"))
     implementation(project(":backend-svg"))
     implementation(project(":backend-skiko"))

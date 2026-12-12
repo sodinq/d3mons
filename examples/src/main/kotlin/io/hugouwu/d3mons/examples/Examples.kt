@@ -21,6 +21,8 @@ import io.hugouwu.d3mons.render.Stop
 import io.hugouwu.d3mons.render.Style
 import io.hugouwu.d3mons.render.TextStyle
 import io.hugouwu.d3mons.render.scene
+import io.hugouwu.d3mons.sankey.SankeyAlign
+import io.hugouwu.d3mons.sankey.sankey
 import io.hugouwu.d3mons.scale.Scales
 import io.hugouwu.d3mons.shape.Curves
 import io.hugouwu.d3mons.shape.Shapes
@@ -60,6 +62,7 @@ fun main(args: Array<String>) {
             "stacked" to stackedChart(),
             "palettes" to paletteChart(),
             "chord" to chordChart(),
+            "sankey" to sankeyChart(),
         )
 
     for ((name, scene) in charts) {
@@ -359,6 +362,64 @@ private fun chordChart(): Scene {
                     TextStyle(size = 11.0),
                     Anchor.Middle,
                     ink,
+                )
+            }
+        }
+    }
+}
+
+private fun sankeyChart(): Scene {
+    val names = listOf("A", "B", "C", "D", "E")
+    val links = listOf(0 to 1, 0 to 2, 1 to 3, 1 to 4, 2 to 3, 2 to 4)
+    val values = listOf(10.0, 5.0, 8.0, 2.0, 1.0, 4.0)
+    val graph =
+        sankey<String>()
+            .size(560.0, 260.0)
+            .nodeWidth(18.0)
+            .nodePadding(18.0)
+            .align(SankeyAlign.Justify)
+            .layout(names, links) { values[it] }
+
+    return chart("Sankey", "flows through nodes, relaxed over six iterations") {
+        group(groupTransform = Affine.translate(80.0, 50.0)) {
+            for ((index, link) in graph.links.withIndex()) {
+                val source = link.source
+                val target = link.target
+                val middle = (source.x1 + target.x0) / 2.0
+                val ribbon =
+                    io.hugouwu.d3mons.geometry.path {
+                        moveTo(source.x1, link.y0 - link.width / 2.0)
+                        cubicTo(
+                            middle,
+                            link.y0 - link.width / 2.0,
+                            middle,
+                            link.y1 - link.width / 2.0,
+                            target.x0,
+                            link.y1 - link.width / 2.0,
+                        )
+                        lineTo(target.x0, link.y1 + link.width / 2.0)
+                        cubicTo(
+                            middle,
+                            link.y1 + link.width / 2.0,
+                            middle,
+                            link.y0 + link.width / 2.0,
+                            source.x1,
+                            link.y0 + link.width / 2.0,
+                        )
+                        close()
+                    }
+                path(ribbon, Style.filled(palette[index % palette.size].withAlpha(0.45)))
+            }
+            for (node in graph.nodes) {
+                rect(
+                    Rect(node.x0, node.y0, node.x1, node.y1),
+                    Style.filled(palette[node.index % palette.size]),
+                )
+                text(
+                    names[node.index],
+                    Point(node.x1 + 6.0, (node.y0 + node.y1) / 2.0 + 4.0),
+                    TextStyle(size = 11.0),
+                    color = ink,
                 )
             }
         }

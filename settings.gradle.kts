@@ -31,6 +31,7 @@ include(
     ":quadtree",
     ":interact",
     ":chord",
+    ":sankey",
     ":dsv",
     ":format",
     ":backend-svg",
