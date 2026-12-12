@@ -23,7 +23,7 @@ import { quadtree } from "d3-quadtree";
 import { chord } from "d3-chord";
 import sankeyPkg from "d3-sankey";
 import { Delaunay } from "d3-delaunay";
-import { contours as d3contours } from "d3-contour";
+import { contours as d3contours, contourDensity } from "d3-contour";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
 import {
   area,
@@ -574,3 +574,27 @@ for (const smooth of [true, false]) {
 }
 
 write("contour/src/jvmTest/resources/parity/contour.tsv", "kind, threshold, polygon, ring, coordinates", contourRows);
+// -------------------------------------------------------- contour density
+
+const densityPoints = Array.from({ length: 30 }, (_, i) => [
+  ((i * 37.7) % 120) + 5,
+  ((i * i * 11.3 + i * 7) % 80) + 5,
+]);
+const densityGenerator = contourDensity()
+  .x((d) => d[0])
+  .y((d) => d[1])
+  .size([120, 80])
+  .cellSize(8)
+  .bandwidth(12)
+  .thresholds([0.0005, 0.0015, 0.0025]);
+const densityRows = [];
+for (const [index, contour] of densityGenerator(densityPoints).entries()) {
+  densityRows.push(["polygons", String(index), String(contour.coordinates.length)].join("\t"));
+  contour.coordinates.forEach((polygon, p) => {
+    polygon.forEach((ring, r) => {
+      const coords = ring.map(([x, y]) => fmt(x) + "," + fmt(y)).join(";");
+      densityRows.push(["ring", String(index), String(p), String(r), coords].join("\t"));
+    });
+  });
+}
+write("contour/src/jvmTest/resources/parity/density.tsv", "kind, threshold index, polygon, ring, coordinates", densityRows);

@@ -7,8 +7,12 @@ import io.hugouwu.d3mons.axis.axis
 import io.hugouwu.d3mons.chord.Ribbons
 import io.hugouwu.d3mons.chord.chords
 import io.hugouwu.d3mons.color.Color
+import io.hugouwu.d3mons.contour.Contour
+import io.hugouwu.d3mons.contour.contourDensity
+import io.hugouwu.d3mons.delaunay.delaunay
 import io.hugouwu.d3mons.format.Formats
 import io.hugouwu.d3mons.geometry.Affine
+import io.hugouwu.d3mons.geometry.PathBuilder
 import io.hugouwu.d3mons.geometry.Point
 import io.hugouwu.d3mons.geometry.Rect
 import io.hugouwu.d3mons.interpolate.ColorSpace
@@ -18,6 +22,7 @@ import io.hugouwu.d3mons.render.Paint
 import io.hugouwu.d3mons.render.Scene
 import io.hugouwu.d3mons.render.SceneScope
 import io.hugouwu.d3mons.render.Stop
+import io.hugouwu.d3mons.render.Stroke
 import io.hugouwu.d3mons.render.Style
 import io.hugouwu.d3mons.render.TextStyle
 import io.hugouwu.d3mons.render.scene
@@ -63,6 +68,8 @@ fun main(args: Array<String>) {
             "palettes" to paletteChart(),
             "chord" to chordChart(),
             "sankey" to sankeyChart(),
+            "voronoi" to voronoiChart(),
+            "density" to densityChart(),
         )
 
     for ((name, scene) in charts) {
@@ -421,6 +428,58 @@ private fun sankeyChart(): Scene {
                     TextStyle(size = 11.0),
                     color = ink,
                 )
+            }
+        }
+    }
+}
+
+private fun voronoiChart(): Scene {
+    val points =
+        List(90) { index ->
+            val t = index.toDouble()
+            Point(
+                70.0 + ((t * 97.31) % 560.0),
+                90.0 + ((t * t * 41.7 + t * 23.0) % 240.0),
+            )
+        }
+    val diagram = delaunay(points, { it.x }, { it.y }).voronoi(Rect(60.0, 76.0, 660.0, 344.0))
+
+    return chart("Voronoi", "triangulation of 90 sites, cells clipped to the frame") {
+        for ((index, cell) in diagram.cells.withIndex()) {
+            if (cell.isEmpty()) continue
+            val color = palette[index % palette.size]
+            val shell = PathBuilder().apply { diagram.renderCell(index, this) }.build()
+            path(
+                shell,
+                Style(
+                    fill = Paint.Solid(color.withAlpha(0.14)),
+                    stroke = Stroke(Paint.Solid(color), 1.0),
+                ),
+            )
+        }
+        for (point in points) circle(point, 2.2, Style.filled(ink))
+    }
+}
+
+private fun densityChart(): Scene {
+    val centers = listOf(Point(150.0, 90.0), Point(320.0, 180.0), Point(470.0, 100.0))
+    val points =
+        List(240) { index ->
+            val center = centers[index % 3]
+            val radius = 12.0 + (index * 7) % 60
+            val angle = index * 0.9
+            Point(center.x + radius * cos(angle), center.y + radius * sin(angle))
+        }
+    val contours: List<Contour> =
+        contourDensity<Point>({ it.x }, { it.y }).size(600.0, 268.0).bandwidth(24.0).thresholds(10)(
+            points,
+        )
+
+    return chart("Density", "contourDensity over 240 points, ten thresholds") {
+        group(groupTransform = Affine.translate(60.0, 76.0)) {
+            contours.forEachIndexed { index, contour ->
+                val shell = PathBuilder().apply { contour.render(this) }.build()
+                path(shell, Style(fill = Paint.Solid(palette[2].withAlpha(0.08 + index * 0.06))))
             }
         }
     }
