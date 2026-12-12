@@ -32,6 +32,7 @@ include(
     ":interact",
     ":chord",
     ":sankey",
+    ":delaunay",
     ":dsv",
     ":format",
     ":backend-svg",

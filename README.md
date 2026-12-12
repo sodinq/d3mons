@@ -29,6 +29,8 @@ Coordinates are `io.hugouwu.d3mons:d3mons-<module>`, sources are in `commonMain`
 | `d3mons-interact` | zoom transform math (scale about a point, pan, fit, limits), brush state and drag deltas — no listeners |
 | `d3mons-chord` | chord layout from a matrix (padding, transpose, sort hooks) and `Ribbons` path generation |
 | `d3mons-sankey` | Sankey layout: columns by depth, heights by value, collision-relaxed link breadths, four align modes |
+| `d3mons-delaunay` | Delaunay triangulation (Bowyer-Watson), convex hull, ind/
+eighbors, and bounds-clipped Voronoi cells |
 | `d3mons-scale` | `linear` (invert, clamp, nice, ticks) and `band` (padding, align, step, bandwidth, nearest) |
 | `d3mons-shape` | `line`, `area`, `arc`, `pie`, `symbol`, `stack`; curves: linear, step×3, basis, cardinal, catmull-rom, monotone x/y, natural |
 | `d3mons-axis` | bottom/top/left/right axes over continuous and band scales: ticks, formatters, labels, sizing |
@@ -37,7 +39,7 @@ Coordinates are `io.hugouwu.d3mons:d3mons-<module>`, sources are in `commonMain`
 | `d3mons-backend-skiko` | Skia canvas replay, Skia text measurer, PNG export (`png`, `writePng`), host-scaled raster |
 | `d3mons-compose` | `Chart(scene)` on every Compose target: `DrawScope` replay, Compose text measurer, hover/tap resolved through `HitIndex` |
 
-Every ported module is checked against the real thing: `tools/parity` generates committed fixtures from d3 (and from culori for the OKLab/OKLCH spaces d3 does not have), and the JVM test suite asserts agreement — 880 format cases, 216 interpolate cases, 102 time cases, 24 colour-conversion cases, 83 shape cases. Four whole charts are serialised to SVG and diffed against committed goldens under `backend-svg/src/jvmTest/resources/golden`.
+Every ported module is checked against the real thing: `tools/parity` generates committed fixtures from d3 (and from culori for the OKLab/OKLCH spaces d3 does not have), and the JVM test suite asserts agreement — 880 format cases, 216 interpolate cases, 102 time cases, 24 colour-conversion cases, 83 shape cases, 60 delaunay cases. Four whole charts are serialised to SVG and diffed against committed goldens under `backend-svg/src/jvmTest/resources/golden`.
 
 Next, in order: motion (easings, tween, frame driver), then `force`/`quadtree`/`random` and the remaining layouts.
 

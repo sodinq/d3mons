@@ -22,6 +22,7 @@ import { randomBates, randomExponential, randomInt, randomLcg, randomNormal, ran
 import { quadtree } from "d3-quadtree";
 import { chord } from "d3-chord";
 import sankeyPkg from "d3-sankey";
+import { Delaunay } from "d3-delaunay";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
 import {
   area,
@@ -503,3 +504,40 @@ sankeyGraph.links.forEach((link, index) => {
 });
 
 write("sankey/src/jvmTest/resources/parity/sankey.tsv", "kind, index, expected", sankeyRows);
+// ------------------------------------------------------------- delaunay
+
+const delaunayPoints = Array.from({ length: 18 }, (_, i) => [
+  ((i * 137.31) % 397) + 11.5,
+  ((i * i * 53.7 + i * 17.3) % 287) + 9.25,
+]);
+const delaunay = Delaunay.from(delaunayPoints);
+const voronoi = delaunay.voronoi([0, 0, 400, 300]);
+const delaunayRows = [];
+
+for (let i = 0; i < delaunay.triangles.length; i += 3) {
+  const tri = [delaunay.triangles[i], delaunay.triangles[i + 1], delaunay.triangles[i + 2]].sort((a, b) => a - b);
+  delaunayRows.push(["triangle", tri.join("-")].join("\t"));
+}
+for (const site of delaunay.hull) delaunayRows.push(["hull", String(site)].join("\t"));
+
+const polygonArea = (polygon) => {
+  let sum = 0;
+  for (let i = 0, n = polygon.length; i < n; ++i) {
+    const [x0, y0] = polygon[i];
+    const [x1, y1] = polygon[(i + 1) % n];
+    sum += x0 * y1 - x1 * y0;
+  }
+  return Math.abs(sum) / 2;
+};
+for (let i = 0; i < delaunayPoints.length; ++i) {
+  const polygon = voronoi.cellPolygon(i) ?? [];
+  delaunayRows.push(["cell", String(i), String(polygonArea(polygon)), String(polygon.length)].join("\t"));
+}
+for (const [x, y] of [[20, 20], [200, 150], [399, 299], [0, 0], [123.5, 77.25]]) {
+  delaunayRows.push(["find", String(x), String(y), String(delaunay.find(x, y))].join("\t"));
+}
+for (const [site, x, y] of [[0, 20, 20], [5, 200, 150], [9, 399, 299]]) {
+  delaunayRows.push(["contains", String(site), String(x), String(y), voronoi.contains(site, x, y) ? "1" : "0"].join("\t"));
+}
+
+write("delaunay/src/jvmTest/resources/parity/delaunay.tsv", "kind, ..., expected", delaunayRows);
