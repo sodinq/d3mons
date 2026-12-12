@@ -20,7 +20,7 @@ Coordinates are `io.hugouwu.d3mons:d3mons-<module>`, sources are in `commonMain`
 | `d3mons-format` | d3's number format language: `,.2f`, `$,.2f`, `.3s`, `,.3s`, `#x`, `~g`, SI prefixes, grouping, padding |
 | `d3mons-interpolate` | numbers, round, RGB/HSL/OKLab/OKLCH colours, lists, piecewise ramps, discrete steps, numbers-in-strings |
 | `d3mons-time` | UTC intervals (second…year) with floor/ceil/round/offset/range/count/every, calendar ticks, strftime-style formatting |
-| `d3mons-hierarchy` | `hierarchy` (sum, sort, leaves, each), `treemap` with squarify/resquarify, `tree`, `cluster`, `partition`, `stratify`, padding and rounding |
+| `d3mons-hierarchy` | `hierarchy` (sum, sort, leaves, each), `treemap` with squarify/resquarify, `tree`, `cluster`, `partition`, `stratify`, `pack`, padding and rounding |
 | `d3mons-dsv` | CSV/TSV reader and writer: quoted cells, embedded delimiters, BOM, CRLF |
 | `d3mons-random` | d3-random's LCG plus uniform, int, normal, log-normal, exponential, Irwin–Hall and Bates; fixed-seed by default |
 | `d3mons-motion` | easings (quad, cubic, sin, exp, circle, bounce, back, elastic), `Tween`, `Keyframes`; the host owns the clock |
@@ -42,7 +42,7 @@ Next, in order: motion (easings, tween, frame driver), then `force`/`quadtree`/`
 
 The seam is a value, not an interface. Everything upstream is portable math; everything downstream is a renderer adapter:
 
-```
+``
 scales · shapes · layouts · projections · colour
                     │
                     ▼
@@ -51,9 +51,9 @@ scales · shapes · layouts · projections · colour
       ┌─────────────┼─────────────┐
       ▼             ▼             ▼
 backend-svg   backend-compose  backend-skiko
-```
+``
 
-```kotlin
+``kotlin
 val x = Scales.linear(Extent(0.0, 10.0), Extent(0.0, 640.0))
 val y = Scales.linear(Extent(0.0, 100.0), Extent(320.0, 0.0)).nice(5)
 
@@ -66,34 +66,34 @@ val chart = scene(640.0, 320.0, background = Paint.Solid(Color.White)) {
 }
 
 val svg: String = Svg.serialize(chart)
-```
+``
 
 Because the scene is a value, a chart can be asserted without pixels: node counts, path verbs, text baselines and hit regions are all data.
 
 ## Building
 
-```bash
+``bash
 ./gradlew build          # compiles, runs tests and the ktfmt check
 ./gradlew allTests       # tests only
 ./gradlew ktfmtFormat    # reformat sources (ktfmt, Kotlin style)
 
 # regenerate the parity fixtures (needs Node; writes committed TSV files)
 cd tools/parity && npm install && npm run generate
-```
+``
 
 Needs a JDK 21 toolchain (any newer launcher works). The wrapper pins Gradle 9.8.2; Kotlin 2.4.21 is in `gradle/libs.versions.toml`. Publishing is not configured yet.
 
 ## Examples
 
-```bash
+``bash
 ./gradlew :examples:run
-```
+``
 
 That writes six charts as both SVG and PNG, plus the US-population treemap, to `examples/build/preview/`. The animated version runs in the Compose app:
 
-```bash
+``bash
 ./gradlew :examples-compose:run
-```
+``
 
 A desktop Compose window with two screens — the population treemap and a live force-directed graph. On the treemap side, play/pause and a decade slider drive `withFrameNanos`; each frame interpolates between two pre-laid-out decades, and hovering a state outlines it via `scene.hitIndex`. `./gradlew :examples-compose:renderPreview` renders the same composable headlessly to `build/preview/population-compose.png`.
 

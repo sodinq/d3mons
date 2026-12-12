@@ -17,7 +17,7 @@ import {
 import { rgb } from "d3-color";
 import { utcDay, utcHour, utcMinute, utcMonth, utcSecond, utcTicks, utcWeek, utcYear } from "d3-time";
 import { utcFormat } from "d3-time-format";
-import { cluster, hierarchy, partition, stratify, tree, treemap, treemapResquarify, treemapSquarify } from "d3-hierarchy";
+import { cluster, hierarchy, pack, partition, stratify, tree, treemap, treemapResquarify, treemapSquarify } from "d3-hierarchy";
 import { randomBates, randomExponential, randomInt, randomLcg, randomNormal, randomUniform } from "d3-random";
 import { quadtree } from "d3-quadtree";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
@@ -423,6 +423,11 @@ for (const node of partitionRoot.descendants()) {
   layoutRows.push(
     ["partition", pathOf(node), `${node.x0},${node.y0},${node.x1},${node.y1}`].join("\t"),
   );
+}
+
+const packed = pack().size([400, 300]).padding(4)(layoutTree());
+for (const node of packed.descendants()) {
+  layoutRows.push(["pack", pathOf(node), `${node.x},${node.y},${node.r}`].join("\t"));
 }
 
 const rows = [

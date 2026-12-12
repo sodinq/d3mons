@@ -74,6 +74,20 @@ class LayoutParityTest {
                         }
                     }
                 }
+                "pack" -> {
+                    val root = baseTree()
+                    pack<Item>().size(400.0, 300.0).padding { 4.0 }.layout(root)
+                    val node = root.descendants().first { pathOf(it) == parts[1] }
+                    val expected = parts[2].split(',').map { it.toDouble() }
+                    val actual = listOf(node.x, node.y, node.r)
+                    for (index in 0..2) {
+                        if (abs(expected[index] - actual[index]) > 1e-9) {
+                            failures +=
+                                "pack " + parts[1] + ": expected " + expected + ", was " + actual
+                            break
+                        }
+                    }
+                }
                 "stratify" -> {
                     val root = stratify(STRATIFY_ROWS, { it.id }, { it.parentId })
                     val node = root.descendants().first { pathOfStratified(it) == parts[1] }

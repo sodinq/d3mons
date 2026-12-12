@@ -25,6 +25,9 @@ internal constructor(
     public var x: Double = 0.0
     public var y: Double = 0.0
 
+    /** Node radius, written by [PackLayout]. */
+    public var r: Double = 0.0
+
     public var x0: Double = 0.0
     public var y0: Double = 0.0
     public var x1: Double = 0.0
