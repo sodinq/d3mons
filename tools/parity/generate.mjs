@@ -19,6 +19,7 @@ import { utcDay, utcHour, utcMinute, utcMonth, utcSecond, utcTicks, utcWeek, utc
 import { utcFormat } from "d3-time-format";
 import { hierarchy, treemap, treemapResquarify, treemapSquarify } from "d3-hierarchy";
 import { randomBates, randomExponential, randomInt, randomLcg, randomNormal, randomUniform } from "d3-random";
+import { quadtree } from "d3-quadtree";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
 import {
   area,
@@ -380,3 +381,24 @@ for (const [name, fn] of Object.entries(easings)) {
   }
 }
 write("motion/src/jvmTest/resources/parity/ease.tsv", "name, t, expected", easeRows);
+// ------------------------------------------------------------- quadtree
+
+const quadPoints = [
+  [0, 0], [1, 1], [0.5, 0.5], [0.25, 0.75], [2, 0.3], [-1, -1],
+  [3, 3], [1.5, 2.5], [-2, 1], [0.1, 0.9], [1.9, 0.2], [2.5, 1.5],
+];
+const quadRows = [];
+const quad = quadtree(quadPoints);
+const extent = quad.extent();
+quadRows.push(["extent", `${extent[0][0]},${extent[0][1]},${extent[1][0]},${extent[1][1]}`].join("\t"));
+quadRows.push(["size", String(quad.size())].join("\t"));
+for (const [x, y] of [[0, 0], [0.4, 0.4], [1.2, 1.2], [2.2, 2.2], [-0.5, -0.5], [5, 5], [1.6, 2.4]]) {
+  const found = quadtree(quadPoints).find(x, y);
+  quadRows.push(["find", String(x), String(y), found ? `${found[0]},${found[1]}` : ""].join("\t"));
+}
+quadRows.push(["find-radius", "1.6", "2.4", "0.2", (() => {
+  const found = quadtree(quadPoints).find(1.6, 2.4, 0.2);
+  return found ? `${found[0]},${found[1]}` : "";
+})()].join("\t"));
+
+write("quadtree/src/jvmTest/resources/parity/quadtree.tsv", "kind, ..., expected", quadRows);

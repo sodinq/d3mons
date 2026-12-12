@@ -28,6 +28,7 @@ include(
     ":random",
     ":motion",
     ":force",
+    ":quadtree",
     ":dsv",
     ":format",
     ":backend-svg",

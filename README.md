@@ -25,6 +25,7 @@ Coordinates are `io.hugouwu.d3mons:d3mons-<module>`, sources are in `commonMain`
 | `d3mons-random` | d3-random's LCG plus uniform, int, normal, log-normal, exponential, Irwin–Hall and Bates; fixed-seed by default |
 | `d3mons-motion` | easings (quad, cubic, sin, exp, circle, bounce, back, elastic), `Tween`, `Keyframes`; the host owns the clock |
 | `d3mons-force` | `forceSimulation` with link, many-body (exact pairwise), collide, center, x/y and radial forces; pinned nodes |
+| `d3mons-quadtree` | `quadtree` with add/cover/extent, depth-first `visit`, post-order `visitAfter` and best-first `find` |
 | `d3mons-scale` | `linear` (invert, clamp, nice, ticks) and `band` (padding, align, step, bandwidth, nearest) |
 | `d3mons-shape` | `line`, `area`, `arc`, `pie`, `symbol`, `stack`; curves: linear, step×3, basis, cardinal, catmull-rom, monotone x/y, natural |
 | `d3mons-axis` | bottom/top/left/right axes over continuous and band scales: ticks, formatters, labels, sizing |

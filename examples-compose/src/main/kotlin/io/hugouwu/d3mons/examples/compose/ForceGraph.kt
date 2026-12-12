@@ -79,7 +79,6 @@ internal class DemoGraph {
             FORCE_WIDTH,
             FORCE_HEIGHT,
             measurer = measurer,
-            background = Paint.Solid(Color.White),
         ) {
             for ((a, b) in links) {
                 line(

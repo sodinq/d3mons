@@ -323,7 +323,6 @@ public fun populationScene(
         data.width,
         data.height + topOffset,
         measurer = measurer,
-        background = Paint.Solid(Color.White),
     ) {
         // Later decades first, so the smallest (earliest visible) box ends up in front.
         for (box in frame.boxes.asReversed()) {

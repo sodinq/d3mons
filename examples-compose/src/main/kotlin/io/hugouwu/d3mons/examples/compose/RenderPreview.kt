@@ -1,6 +1,5 @@
 package io.hugouwu.d3mons.examples.compose
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -10,7 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.renderComposeScene
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -40,7 +38,7 @@ private fun populationPreview(): Image {
     return renderComposeScene(width = 740, height = 820) {
         MaterialTheme {
             Column(
-                modifier = Modifier.background(Color.White).padding(20.dp),
+                modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
@@ -64,7 +62,7 @@ private fun forcePreview(): Image {
     return renderComposeScene(width = 800, height = 690) {
         MaterialTheme {
             Column(
-                modifier = Modifier.background(Color.White).padding(20.dp),
+                modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("Force-directed graph", style = MaterialTheme.typography.titleMedium)

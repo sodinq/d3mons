@@ -1,8 +1,11 @@
 package io.hugouwu.d3mons.force
 
+import io.hugouwu.d3mons.quadtree.QuadtreeNode
+import io.hugouwu.d3mons.quadtree.quadtree
 import io.hugouwu.d3mons.random.RandomSource
 import io.hugouwu.d3mons.random.Randoms
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
@@ -271,39 +274,119 @@ public object Forces {
     }
 
     /**
-     * Repulsion between every pair, d3's `forceManyBody`.
-     *
-     * Exact pairwise evaluation rather than Barnes–Hut: the force law and the sign convention are
-     * identical, so layouts match; the cost grows quadratically, so this suits hundreds of nodes,
-     * not tens of thousands.
+     * Repulsion between nodes, d3's `forceManyBody`: Barnes–Hut over a quadtree, so distant groups
+     * of nodes act as a single charge at their centre of mass.
      */
     public fun <T : ForceNode> manyBody(
         nodes: List<T>,
         strength: Double = -30.0,
+        strengthOf: (T) -> Double = { strength },
         distanceMin: Double = 1.0,
         distanceMax: Double = Double.POSITIVE_INFINITY,
+        theta: Double = 0.9,
+        random: RandomSource = Randoms.lcg(42.0),
     ): Force<T> {
         val minSquared = distanceMin * distanceMin
         val maxSquared = distanceMax * distanceMax
+        val thetaSquared = theta * theta
+        fun jiggle(): Double = (random.nextDouble() - 0.5) * 1e-6
+
         return Force { alpha ->
-            for (i in nodes.indices) {
-                val node = nodes[i]
-                for (j in nodes.indices) {
-                    if (i == j) continue
-                    val other = nodes[j]
-                    var dx = other.x - node.x
-                    var dy = other.y - node.y
-                    var squared = dx * dx + dy * dy
-                    if (squared == 0.0) {
-                        dx = 1e-6 * (0.5 - (i % 7) / 7.0)
-                        dy = 1e-6 * (0.5 - (j % 5) / 5.0)
-                        squared = dx * dx + dy * dy
+            val tree = quadtree(nodes, { it.x }, { it.y }).addAll(nodes)
+
+            // Assemble charge mass and centre of mass, leaves first.
+            tree.visitAfter { quad, _, _, _, _ ->
+                if (quad.isLeaf) {
+                    val data = quad.data
+                    if (data != null) {
+                        quad.centerX = data.x
+                        quad.centerY = data.y
                     }
-                    if (squared > maxSquared) continue
-                    if (squared < minSquared) squared = sqrt(minSquared * squared)
-                    val weight = strength * alpha / squared
-                    node.vx += dx * weight
-                    node.vy += dy * weight
+                    var total = 0.0
+                    var current: QuadtreeNode<T>? = quad
+                    while (current != null) {
+                        current.data?.let { total += strengthOf(it) }
+                        current = current.coincident
+                    }
+                    quad.value = total
+                } else {
+                    var total = 0.0
+                    var weight = 0.0
+                    var cx = 0.0
+                    var cy = 0.0
+                    for (index in 0..3) {
+                        val child = quad.child(index) ?: continue
+                        val mass = abs(child.value)
+                        if (mass > 0.0) {
+                            total += child.value
+                            weight += mass
+                            cx += mass * child.centerX
+                            cy += mass * child.centerY
+                        }
+                    }
+                    quad.value = total
+                    if (weight != 0.0) {
+                        quad.centerX = cx / weight
+                        quad.centerY = cy / weight
+                    }
+                }
+                false
+            }
+
+            for (node in nodes) {
+                tree.visit { quad, x0, _, x1, _ ->
+                    val mass = quad.value
+                    if (mass == 0.0) {
+                        true
+                    } else {
+                        var dx = quad.centerX - node.x
+                        var dy = quad.centerY - node.y
+                        val width = x1 - x0
+                        var squared = dx * dx + dy * dy
+                        if (width * width / thetaSquared < squared) {
+                            // Treat the cell as one body.
+                            if (squared < maxSquared) {
+                                if (dx == 0.0) {
+                                    dx = jiggle()
+                                    squared += dx * dx
+                                }
+                                if (dy == 0.0) {
+                                    dy = jiggle()
+                                    squared += dy * dy
+                                }
+                                if (squared < minSquared) squared = sqrt(minSquared * squared)
+                                node.vx += dx * mass * alpha / squared
+                                node.vy += dy * mass * alpha / squared
+                            }
+                            true
+                        } else if (!quad.isLeaf || squared >= maxSquared) {
+                            false
+                        } else {
+                            var current: QuadtreeNode<T>? = quad
+                            while (current != null) {
+                                val data = current.data
+                                if (data != null && data !== node) {
+                                    var x = current.centerX - node.x
+                                    var y = current.centerY - node.y
+                                    var l = x * x + y * y
+                                    if (x == 0.0) {
+                                        x = jiggle()
+                                        l += x * x
+                                    }
+                                    if (y == 0.0) {
+                                        y = jiggle()
+                                        l += y * y
+                                    }
+                                    if (l < minSquared) l = sqrt(minSquared * l)
+                                    val weight = strengthOf(data) * alpha / l
+                                    node.vx += x * weight
+                                    node.vy += y * weight
+                                }
+                                current = current.coincident
+                            }
+                            false
+                        }
+                    }
                 }
             }
         }

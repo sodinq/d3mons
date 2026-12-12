@@ -76,7 +76,6 @@ private fun chart(
         WIDTH,
         HEIGHT,
         measurer = io.hugouwu.d3mons.skiko.SkiaTextMeasurer(),
-        background = Paint.Solid(Color.White),
     ) {
         text(title, Point(24.0, 30.0), titleStyle, color = ink)
         text(subtitle, Point(24.0, 48.0), TextStyle(size = 11.0), color = muted)

@@ -11,7 +11,10 @@ kotlin {
     jvm()
 
     sourceSets {
-        commonMain.dependencies { api(project(":random")) }
+        commonMain.dependencies {
+            api(project(":random"))
+            implementation(project(":quadtree"))
+        }
         commonTest.dependencies { implementation(kotlin("test")) }
     }
 }
