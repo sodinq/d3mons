@@ -17,7 +17,7 @@ import {
 import { rgb } from "d3-color";
 import { utcDay, utcHour, utcMinute, utcMonth, utcSecond, utcTicks, utcWeek, utcYear } from "d3-time";
 import { utcFormat } from "d3-time-format";
-import { hierarchy, treemap, treemapResquarify, treemapSquarify } from "d3-hierarchy";
+import { cluster, hierarchy, partition, stratify, tree, treemap, treemapResquarify, treemapSquarify } from "d3-hierarchy";
 import { randomBates, randomExponential, randomInt, randomLcg, randomNormal, randomUniform } from "d3-random";
 import { quadtree } from "d3-quadtree";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
@@ -296,20 +296,20 @@ const pathOf = (node) => {
 };
 
 const hierarchyRows = [];
-const tree = () =>
+const baseTree = () =>
   hierarchy(treeData, (d) => d.children)
     .sum((d) => d.value ?? 0)
     .sort((a, b) => b.value - a.value);
 
-for (const node of tree().descendants()) {
+for (const node of baseTree().descendants()) {
   hierarchyRows.push(["node", pathOf(node), String(node.value), String(node.depth), String(node.height)].join("\t"));
 }
-for (const node of tree().leaves()) {
+for (const node of baseTree().leaves()) {
   hierarchyRows.push(["leaf", pathOf(node), String(node.value)].join("\t"));
 }
 
 function treemapRows(label, tile, sizes, paddingMode, round) {
-  const root = tree();
+  const root = baseTree();
   const layout = treemap()
     .tile(tile)
     .padding(paddingMode === "leafParents" ? (d) => (d.height === 1 ? 1 : 0) : 0)
@@ -402,3 +402,41 @@ quadRows.push(["find-radius", "1.6", "2.4", "0.2", (() => {
 })()].join("\t"));
 
 write("quadtree/src/jvmTest/resources/parity/quadtree.tsv", "kind, ..., expected", quadRows);
+// ------------------------------------------------------- hierarchy layouts
+
+const layoutRows = [];
+const layoutTree = () =>
+  hierarchy(treeData, (d) => d.children).sum((d) => d.value ?? 0);
+
+for (const [name, layout] of [
+  ["tree", tree().size([400, 300])],
+  ["cluster", cluster().size([400, 300])],
+]) {
+  const root = layout(layoutTree());
+  for (const node of root.descendants()) {
+    layoutRows.push(["nodexy", name, pathOf(node), `${node.x},${node.y}`].join("\t"));
+  }
+}
+
+const partitionRoot = partition().size([400, 300]).padding(2).round(true)(layoutTree());
+for (const node of partitionRoot.descendants()) {
+  layoutRows.push(
+    ["partition", pathOf(node), `${node.x0},${node.y0},${node.x1},${node.y1}`].join("\t"),
+  );
+}
+
+const rows = [
+  { id: "a", parentId: "" },
+  { id: "b", parentId: "a" },
+  { id: "c", parentId: "a" },
+  { id: "d", parentId: "b" },
+  { id: "e", parentId: "c" },
+];
+const stratified = stratify().id((d) => d.id).parentId((d) => d.parentId)(rows);
+for (const node of stratified.descendants()) {
+  const parts = [];
+  for (let n = node; n.parent; n = n.parent) parts.unshift(n.data.id);
+  layoutRows.push(["stratify", parts.join("/"), String(node.depth), String(node.height)].join("\t"));
+}
+
+write("hierarchy/src/jvmTest/resources/parity/layouts.tsv", "kind, ..., expected", layoutRows);

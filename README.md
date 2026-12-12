@@ -20,7 +20,7 @@ Coordinates are `io.hugouwu.d3mons:d3mons-<module>`, sources are in `commonMain`
 | `d3mons-format` | d3's number format language: `,.2f`, `$,.2f`, `.3s`, `,.3s`, `#x`, `~g`, SI prefixes, grouping, padding |
 | `d3mons-interpolate` | numbers, round, RGB/HSL/OKLab/OKLCH colours, lists, piecewise ramps, discrete steps, numbers-in-strings |
 | `d3mons-time` | UTC intervals (second…year) with floor/ceil/round/offset/range/count/every, calendar ticks, strftime-style formatting |
-| `d3mons-hierarchy` | `hierarchy` (sum, sort, leaves, each), `treemap` with squarify/resquarify tiling, padding and rounding |
+| `d3mons-hierarchy` | `hierarchy` (sum, sort, leaves, each), `treemap` with squarify/resquarify, `tree`, `cluster`, `partition`, `stratify`, padding and rounding |
 | `d3mons-dsv` | CSV/TSV reader and writer: quoted cells, embedded delimiters, BOM, CRLF |
 | `d3mons-random` | d3-random's LCG plus uniform, int, normal, log-normal, exponential, Irwin–Hall and Bates; fixed-seed by default |
 | `d3mons-motion` | easings (quad, cubic, sin, exp, circle, bounce, back, elastic), `Tween`, `Keyframes`; the host owns the clock |

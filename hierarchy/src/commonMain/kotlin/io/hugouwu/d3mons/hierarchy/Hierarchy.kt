@@ -21,6 +21,10 @@ internal constructor(
 
     public var height: Int = 0
 
+    /** Node centre, written by tree/cluster/pack layouts. */
+    public var x: Double = 0.0
+    public var y: Double = 0.0
+
     public var x0: Double = 0.0
     public var y0: Double = 0.0
     public var x1: Double = 0.0
@@ -80,7 +84,8 @@ internal constructor(
                 block(node)
             } else {
                 stack.addLast(node to true)
-                for (child in node.children) stack.addLast(child to false)
+                // Push in reverse so siblings pop in their declared order, like d3.
+                for (child in node.children.reversed()) stack.addLast(child to false)
             }
         }
         return this
