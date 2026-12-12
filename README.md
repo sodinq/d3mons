@@ -39,7 +39,7 @@ eighbors, and bounds-clipped Voronoi cells |
 | `d3mons-backend-skiko` | Skia canvas replay, Skia text measurer, PNG export (`png`, `writePng`), host-scaled raster |
 | `d3mons-compose` | `Chart(scene)` on every Compose target: `DrawScope` replay, Compose text measurer, hover/tap resolved through `HitIndex` |
 
-Every ported module is checked against the real thing: `tools/parity` generates committed fixtures from d3 (and from culori for the OKLab/OKLCH spaces d3 does not have), and the JVM test suite asserts agreement — 880 format cases, 216 interpolate cases, 102 time cases, 24 colour-conversion cases, 83 shape cases, 60 delaunay cases. Four whole charts are serialised to SVG and diffed against committed goldens under `backend-svg/src/jvmTest/resources/golden`.
+Every ported module is checked against the real thing: `tools/parity` generates committed fixtures from d3 (and from culori for the OKLab/OKLCH spaces d3 does not have), and the JVM test suite asserts agreement — 880 format cases, 216 interpolate cases, 102 time cases, 24 colour-conversion cases, 83 shape cases, 60 delaunay cases, 25 contour cases. Four whole charts are serialised to SVG and diffed against committed goldens under `backend-svg/src/jvmTest/resources/golden`.
 
 Next, in order: motion (easings, tween, frame driver), then `force`/`quadtree`/`random` and the remaining layouts.
 

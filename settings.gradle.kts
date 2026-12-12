@@ -33,6 +33,7 @@ include(
     ":chord",
     ":sankey",
     ":delaunay",
+    ":contour",
     ":dsv",
     ":format",
     ":backend-svg",

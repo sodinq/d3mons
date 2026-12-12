@@ -23,6 +23,7 @@ import { quadtree } from "d3-quadtree";
 import { chord } from "d3-chord";
 import sankeyPkg from "d3-sankey";
 import { Delaunay } from "d3-delaunay";
+import { contours as d3contours } from "d3-contour";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
 import {
   area,
@@ -541,3 +542,35 @@ for (const [site, x, y] of [[0, 20, 20], [5, 200, 150], [9, 399, 299]]) {
 }
 
 write("delaunay/src/jvmTest/resources/parity/delaunay.tsv", "kind, ..., expected", delaunayRows);
+// -------------------------------------------------------------- contour
+
+const contourWidth = 12;
+const contourHeight = 9;
+const contourValues = Array.from({ length: contourWidth * contourHeight }, (_, i) => {
+  const x = i % contourWidth;
+  const y = (i / contourWidth) | 0;
+  return Math.sin(x * 0.7) * Math.cos(y * 0.9) + 0.15 * x - 0.08 * y;
+});
+const contourThresholds = [-0.3, 0, 0.3, 0.6];
+const contourRows = [
+  ["grid", String(contourWidth), String(contourHeight), contourValues.map(String).join(",")].join("\t"),
+];
+
+const fmt = (v) => (v === 0 ? 0 : v).toFixed(9);
+
+for (const smooth of [true, false]) {
+  const kind = smooth ? "ring" : "raw";
+  const generator = d3contours().size([contourWidth, contourHeight]).thresholds(contourThresholds);
+  if (!smooth) generator.smooth(false);
+  for (const contour of generator(contourValues)) {
+    contourRows.push([kind + "-polygons", String(contour.value), String(contour.coordinates.length)].join("\t"));
+    contour.coordinates.forEach((polygon, p) => {
+      polygon.forEach((ring, r) => {
+        const coords = ring.map(([x, y]) => fmt(x) + "," + fmt(y)).join(";");
+        contourRows.push([kind, String(contour.value), String(p), String(r), coords].join("\t"));
+      });
+    });
+  }
+}
+
+write("contour/src/jvmTest/resources/parity/contour.tsv", "kind, threshold, polygon, ring, coordinates", contourRows);
