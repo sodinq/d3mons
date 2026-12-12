@@ -20,6 +20,10 @@ tools/**/package-lock.json
 # Test artefacts
 *.png
 
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
 # OS
 .DS_Store
 Thumbs.db

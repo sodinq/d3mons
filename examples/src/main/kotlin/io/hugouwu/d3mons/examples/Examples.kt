@@ -4,6 +4,8 @@ import io.hugouwu.d3mons.array.Extent
 import io.hugouwu.d3mons.axis.Axes
 import io.hugouwu.d3mons.axis.AxisStyle
 import io.hugouwu.d3mons.axis.axis
+import io.hugouwu.d3mons.chord.Ribbons
+import io.hugouwu.d3mons.chord.chords
 import io.hugouwu.d3mons.color.Color
 import io.hugouwu.d3mons.format.Formats
 import io.hugouwu.d3mons.geometry.Affine
@@ -26,6 +28,9 @@ import io.hugouwu.d3mons.shape.StackOffset
 import io.hugouwu.d3mons.skiko.SkiaBackend
 import io.hugouwu.d3mons.svg.Svg
 import java.io.File
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 private const val WIDTH = 720.0
 private const val HEIGHT = 380.0
@@ -54,6 +59,7 @@ fun main(args: Array<String>) {
             "donut" to donutChart(),
             "stacked" to stackedChart(),
             "palettes" to paletteChart(),
+            "chord" to chordChart(),
         )
 
     for ((name, scene) in charts) {
@@ -310,6 +316,52 @@ private fun paletteChart(): Scene {
             TextStyle(size = 11.0),
             color = muted,
         )
+    }
+}
+
+private fun chordChart(): Scene {
+    val matrix =
+        listOf(
+            listOf(11975.0, 5871.0, 8916.0, 2868.0),
+            listOf(1951.0, 10048.0, 2060.0, 6171.0),
+            listOf(8010.0, 16145.0, 8090.0, 8045.0),
+            listOf(1013.0, 990.0, 9404.0, 6907.0),
+        )
+    val names = listOf("A", "B", "C", "D")
+    val layout = chords().padAngle(0.04).layout(matrix)
+    val outer = 104.0
+    val inner = 96.0
+
+    return chart("Chord", "matrix to chord layout, ribbons as paths") {
+        group(groupTransform = Affine.translate(360.0, 190.0)) {
+            for (link in layout.chords) {
+                path(
+                    Ribbons.path(link, sourceRadius = inner, targetRadius = inner, padAngle = 0.04),
+                    Style.filled(palette[link.source.index % palette.size].withAlpha(0.55)),
+                )
+            }
+            layout.groups.forEachIndexed { index, group ->
+                path(
+                    Shapes.arc()
+                        .innerRadius(inner)
+                        .outerRadius(outer)
+                        .startAngle(group.startAngle)
+                        .endAngle(group.endAngle)
+                        .padAngle(0.005)
+                        .toPath(),
+                    Style.filled(palette[index % palette.size]),
+                )
+                val middle = (group.startAngle + group.endAngle) / 2.0 - PI / 2.0
+                val radius = outer + 13.0
+                text(
+                    names[index],
+                    Point(cos(middle) * radius, sin(middle) * radius),
+                    TextStyle(size = 11.0),
+                    Anchor.Middle,
+                    ink,
+                )
+            }
+        }
     }
 }
 

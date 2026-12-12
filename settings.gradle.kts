@@ -29,6 +29,8 @@ include(
     ":motion",
     ":force",
     ":quadtree",
+    ":interact",
+    ":chord",
     ":dsv",
     ":format",
     ":backend-svg",

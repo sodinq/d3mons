@@ -20,6 +20,7 @@ import { utcFormat } from "d3-time-format";
 import { cluster, hierarchy, pack, partition, stratify, tree, treemap, treemapResquarify, treemapSquarify } from "d3-hierarchy";
 import { randomBates, randomExponential, randomInt, randomLcg, randomNormal, randomUniform } from "d3-random";
 import { quadtree } from "d3-quadtree";
+import { chord } from "d3-chord";
 import { easeBackIn, easeBackInOut, easeBackOut, easeBounceIn, easeBounceInOut, easeBounceOut, easeCircleIn, easeCircleInOut, easeCircleOut, easeCubicIn, easeCubicInOut, easeCubicOut, easeElasticIn, easeElasticInOut, easeElasticOut, easeExpIn, easeExpInOut, easeExpOut, easeLinear, easeQuadIn, easeQuadInOut, easeQuadOut, easeSinIn, easeSinInOut, easeSinOut } from "d3-ease";
 import {
   area,
@@ -445,3 +446,28 @@ for (const node of stratified.descendants()) {
 }
 
 write("hierarchy/src/jvmTest/resources/parity/layouts.tsv", "kind, ..., expected", layoutRows);
+
+// ---------------------------------------------------------------- chord
+
+const chordMatrix = [
+  [11975, 5871, 8916, 2868],
+  [1951, 10048, 2060, 6171],
+  [8010, 16145, 8090, 8045],
+  [1013, 990, 9404, 6907],
+];
+const chordRows = [];
+for (const pad of [0, 0.07]) {
+  const layout = chord().padAngle(pad)(chordMatrix);
+  for (const group of layout.groups) {
+    chordRows.push(["group", String(pad), String(group.index), `${group.startAngle},${group.endAngle},${group.value}`].join("\t"));
+  }
+  for (const link of layout) {
+    chordRows.push([
+      "link",
+      String(pad),
+      `${link.source.index},${link.source.startAngle},${link.source.endAngle},${link.source.value}`,
+      `${link.target.index},${link.target.startAngle},${link.target.endAngle},${link.target.value}`,
+    ].join("\t"));
+  }
+}
+write("chord/src/jvmTest/resources/parity/chord.tsv", "kind, pad, ..., expected", chordRows);
